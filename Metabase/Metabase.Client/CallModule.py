@@ -2,12 +2,11 @@ import jwt
 import requests
 import json
 import psycopg2
-import datetime
+from psycopg2 import sql
 import uuid
 
-from datetime import datetime
+from datetime import datetime, date, timedelta
 from MetabaseClient import MetabaseClient
-from datetime import date, timedelta
 
 
 class CallModule:
@@ -60,7 +59,11 @@ class CallModule:
             
         try:
             cursor = self.connection.cursor()
-            delete_query = f"DELETE FROM {table_name} WHERE {where_clause}"
+            # Use sql.Identifier to safely quote table name and prevent SQL injection
+            delete_query = sql.SQL("DELETE FROM {} WHERE {}").format(
+                sql.Identifier(table_name),
+                sql.SQL(where_clause)
+            )
             
             if params:
                 cursor.execute(delete_query, params)
@@ -100,7 +103,7 @@ class CallModule:
             for value in jsondata:
                 try:
                     print(value[0])
-                except (Exception, psycopg2.DatabaseError) as error:
-                    print(f"Failed to process data: {value[0]}, Error: {error}")
-        except (Exception, psycopg2.DatabaseError) as error:
+                except (Exception, IndexError) as error:
+                    print(f"Failed to process data: {error}")
+        except (Exception, TypeError) as error:
             print(f"Failed to process results: {error}")

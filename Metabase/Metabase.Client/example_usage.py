@@ -75,7 +75,8 @@ def example_with_metabase():
         db_host="localhost",
         db_name="your_database",
         db_user="your_user",
-        db_password="your_password"
+        db_password="your_password",
+        db_port=5432
     )
     
     # Connect to database
