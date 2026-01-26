@@ -34,7 +34,14 @@ class MetabaseClient:
 
         data = json.dumps({"username": self.username, "password": self.password})
         response = requests.post(f'{self.metabase_url}/api/session', headers=headers, data=data)
+        
+        if response.status_code != 200:
+            raise Exception(f"Authentication failed: {response.status_code} - {response.text}")
+        
         msg = json.loads(response.text)
+        if 'id' not in msg:
+            raise Exception("Authentication response missing session ID")
+            
         return msg['id']
 
     def login(self, refresh_session=False):
@@ -92,6 +99,8 @@ class MetabaseClient:
         # Handle session expiration
         if response.status_code == 401 and 'Unauthenticated' in response.text:
             self.login(refresh_session=True)
+            # Update headers with new session token
+            headers["X-Metabase-Session"] = self.metabase_session
             response = requests.post(uri, headers=headers)
             
         return response

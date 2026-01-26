@@ -14,7 +14,7 @@ A Python client library for interacting with Metabase API. This library provides
 
 ### Prerequisites
 
-- Python 3.6 or higher
+- Python 3.8 or higher
 - pip package manager
 
 ### Dependencies

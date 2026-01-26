@@ -1,5 +1,4 @@
 import json
-import psycopg2
 from MetabaseClient import MetabaseClient
 
 
@@ -56,7 +55,7 @@ class CallModule:
                 try:
                     print(value[0])
                     results.append(value)
-                except (Exception, psycopg2.DatabaseError) as error:
+                except (IndexError, KeyError, Exception) as error:
                     if self.db_connection:
                         print(f"Failed to process data: {value[0]}, Error: {error}")
                     else:
@@ -64,7 +63,7 @@ class CallModule:
                         
             return results
             
-        except (Exception, psycopg2.DatabaseError) as error:
+        except Exception as error:
             if self.db_connection:
                 print(f"Failed to process response: {error}")
             else:
